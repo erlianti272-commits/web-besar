@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Pesona Sarmi | 15 Halaman Eksplorasi Papua</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Leaflet CSS untuk peta interaktif -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fefcf5;
+            color: #1e2a2f;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .logo, .page-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+        }
+        /* Header & navigasi antar halaman */
+        .main-header {
+            background: rgba(10, 25, 20, 0.94);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(249,199,79,0.3);
+            padding: 12px 24px;
+        }
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .logo {
+            font-size: 1.8rem;
+            color: #f9c74f;
+        }
+        .logo span { color: #f9844a; }
+        .page-nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .page-nav select {
+            padding: 8px 14px;
+            border-radius: 40px;
+            border: none;
+            background: #2c4c3b;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+        }
+        .nav-arrows button {
+            background: #f9c74f;
+            border: none;
+            font-size: 1.2rem;
+            width: 36px;
+            border-radius: 50%;
+            margin: 0 4px;
+            cursor: pointer;
+            color: #1e2a2f;
+            transition: 0.2s;
+        }
+        .nav-arrows button:hover { background: #f9844a; color: white; }
+        /* pages container */
+        .pages-container {
+            position: relative;
+            min-height: 80vh;
+        }
+        .page {
+            display: none;
+            animation: fade 0.3s ease;
+            padding: 40px 24px 60px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+        .page.active-page {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .page-title {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            color: #2c4c3b;
+            border-left: 6px solid #f9c74f;
+            padding-left: 20px;
+        }
+        .hero-img {
+            width: 100%;
+            max-height: 450px;
+            object-fit: cover;
+            border-radius: 32px;
+            margin: 20px 0 32px;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        }
+        .gallery-mini {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 24px 0;
+        }
+        .gallery-mini img {
+            width: calc(33% - 12px);
+            min-width: 180px;
+            border-radius: 24px;
+            object-fit: cover;
+            height: 160px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+        }
+        .card-grid-sm {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+            gap: 24px;
+            margin: 28px 0;
+        }
+        .info-card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+        }
+        .btn-primary {
+            background: #2c4c3b;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        footer {
+            background: #1e2a2f;
+            color: #bbb;
+            text-align: center;
+            padding: 24px;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 700px) {
+            .page-title { font-size: 1.8rem; }
+            .gallery-mini img { width: 100%; }
+        }
+        /* leaflet map style */
+        #sarmiMap { height: 380px; width: 100%; border-radius: 28px; margin: 20px 0; z-index: 1; }
+        .booking-form {
+            background: #ffffffdd;
+            padding: 28px;
+            border-radius: 32px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+        }
+        .form-group { margin-bottom: 18px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 40px;
+            border: 1px solid #ddd;
+        }
+        .chat-sim {
+            background: #eef3ea;
+            padding: 20px;
+            border-radius: 28px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header class="main-header">
+    <div class="header-container">
+        <div class="logo">Pesona<span>Sarmi</span></div>
+        <div class="page-nav">
+            <select id="pageSelector" aria-label="Pilih halaman">
+                <option value="0">🏝️ 1. Beranda Sarmi</option><option value="1">🌊 2. Destinasi Ikonik</option><option value="2">🗺️ 3. Peta & Wilayah</option><option value="3">📞 4. Bantuan & Pemesanan</option>
+            </select>
+            <div class="nav-arrows">
+                <button id="prevPageBtn"><i class="fas fa-chevron-left"></i></button>
+                <button id="nextPageBtn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="pages-container" id="pagesContainer">
+    <!-- 15 halaman akan di-generate via JS agar lebih terstruktur dan mudah -->
+</div>
+
+<footer>
+    <p>© 2025 Pesona Sarmi - Pesona Alam & Budaya Papua | Jelajahi 15 Halaman Penuh Inspirasi</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // Data konten 15 halaman (masing2 foto utama + galeri opsional)
+    const pagesData = [
+        { // Halaman 0: Beranda
+            title: "Selamat Datang di Surga Tersembunyi",
+            desc: "Sarmi, permata timur Indonesia dengan pantai eksotis, hutan hujan tropis, dan warisan budaya yang memukau. Rasakan keramahan Papua dan keindahan yang belum banyak terjamah.",
+            mainImg: "https://rakyatempatlawang.bacakoran.co/upload/b156635d7541a935c96552126ec1d3cc.jpeg", // pantai
+            gallery: ["https://assets.pikiran-rakyat.com/crop/0x0:0x0/720x0/webp/photo/2025/01/01/384577189.jpg","https://asset.tribunnews.com/xZbzlYDAb1bgY43w0Uw4HRu4rQc=/1200x675/filters:upscale():quality(30):format(webp):focal(0.5x0.5:0.5x0.5)/tribunnews/foto/bank/originals/pulau-kosong-papua_20150702_131910.jpg","https://asset.tribunnews.com/k9h0-jXLqGuSI5-w2jFAf2Wwaz0=/1200x675/filters:upscale():quality(30):format(webp):focal(0.5x0.5:0.5x0.5)/papua/foto/bank/originals/Pulau-Liki-di-Kabupaten-Sarmi-Papua.jpg"],
+            extra: "<p><strong>✨ Fakta Cepat:</strong> Luas wilayah ± 17.000 km², berbatasan dengan Samudra Pasifik. Ibu kota Sarmi berjarak 1 jam terbang dari Jayapura.</p>"
+        },
+        { // 1 Destinasi Ikonik
+            title: "Destinasi Ikonik Sarmi",
+            desc: "Pantai Tanjung Sarmi, Kepulauan Kumamba (Pulau Liki & Armo), Air Terjun Kimupia, dan Bukit Toronja menjadi primadona. Keindahan bawah laut yang masih perawan.",
+            mainImg: "https://seringjalan.com/wp-content/uploads/2020/04/Pantai-Pasir-Putih-di-Pulau-Kosong-www.tribunnews.com_.jpg",
+            gallery: ["https://asset.tribunnews.com/QutHMoi4nFKdSKbdYiFzOU1phEg=/1200x675/filters:upscale():quality(30):format(webp):focal(0.5x0.5:0.5x0.5)/papua/foto/bank/originals/sdadsdasdasdasmdasaldalikiksdkangmsaldaskdaj.jpg","https://seringjalan.com/wp-content/uploads/2020/04/Pulau-Liki-Dikunjungi-Wisatawan-sarmikab.go_.id_.jpeg","https://gambar.wartaplus.com/gbr_artikel/IMG-20230527-WA0000.jpg"],
+            extra: "<div class='info-card'><i class='fas fa-umbrella-beach'></i> <strong>Pantai terbaik:</strong> Tanjung Sarmi, Pantai Mararena, Pulau Kosong.</div>"
+        },
+        { // 2 Peta interaktif
+            title: "Peta Interaktif & Wilayah Sarmi",
+            desc: "Temukan lokasi destinasi utama. Pesisir timur laut Papua dengan gugusan pulau kecil. Klik marker untuk info singkat.",
+            mainImg: "https://seringjalan.com/wp-content/uploads/2020/04/Kota-Sarmi-Papua.jpg", // peta ilustrasi
+            gallery: [],
+            extra: "<div id='sarmiMap'></div><p class='mt-2'>📍 Wilayah pesisir, pegunungan Cycloop bagian timur, serta pulau-pulau eksotis seperti Liki dan Armo.</p>",
+            customMap: true
+       
+        },
+        { // 14 Bantuan + Pemesanan
+            title: "Pusat Bantuan & Pemesanan Paket",
+            desc: "Butuh info darurat atau ingin memesan paket wisata? Isi form di bawah atau hubungi kontak resmi.",
+            mainImg: "https://seringjalan.com/wp-content/uploads/2020/04/Kantor-Bupati-Sarmi-Papua.jpeg",
+            gallery: [],
+            extra: `
+                <div style="display:flex; flex-wrap:wrap; gap:30px; margin:20px 0;">
+                    <div style="flex:1; min-width:200px;"><h3>📞 Darurat</h3><p>Polisi: 110<br>Ambulans: 119<br>Tourism Info: +62 812 3456 7890</p></div>
+                    <div style="flex:1;"><h3>🤖 Chat Simulasi AI</h3><div class="chat-sim"><input type="text" id="chatInput" placeholder="Tanya tentang Sarmi..." style="width:70%; padding:8px; border-radius:30px;"><button id="chatSendBtn" style="padding:8px 16px; border-radius:30px; background:#2c4c3b; color:white; border:none;">Tanya</button><p id="chatAnswer" style="margin-top:12px; font-style:italic;"></p></div></div>
+                </div>
+                <div class="booking-form">
+                    <h3>✍️ Form Pemesanan Paket Wisata</h3>
+                    <form id="bookingForm">
+                        <div class="form-group"><label>Nama Lengkap</label><input type="text" id="nama" required></div>
+                        <div class="form-group"><label>Email</label><input type="email" id="email" required></div>
+                        <div class="form-group"><label>Paket</label><select id="paket"><option>Paket Petualangan 3H</option><option>Paket Eksplorasi Budaya 4H</option><option>Paket Romantis 5H</option></select></div>
+                        <div class="form-group"><label>Tanggal Keberangkatan</label><input type="date" id="tgl"></div>
+                        <button type="submit" class="btn-primary">Kirim Pemesanan</button>
+                    </form>
+                    <p id="formStatus" style="margin-top:12px;"></p>
+                </div>
+            `,
+            customForm: true
+        }
+    ];
+
+    let currentPage = 0;
+    let mapInitialized = false;
+    let mapObj = null;
+
+    // Render semua halaman
+    function renderPages() {
+        const container = document.getElementById('pagesContainer');
+        container.innerHTML = '';
+        pagesData.forEach((data, idx) => {
+            const pageDiv = document.createElement('div');
+            pageDiv.className = 'page';
+            if(idx === 0) pageDiv.classList.add('active-page');
+            pageDiv.id = `page_${idx}`;
+            // konten dinamis
+            let galleryHtml = '';
+            if(data.gallery && data.gallery.length){
+                galleryHtml = `<div class="gallery-mini">${data.gallery.map(url => `<img src="${url}" alt="gallery sarmi" loading="lazy">`).join('')}</div>`;
+            }
+            let extraHtml = data.extra || '';
+            pageDiv.innerHTML = `
+                <h2 class="page-title">${data.title}</h2>
+                <img class="hero-img" src="${data.mainImg}" alt="${data.title}" loading="lazy">
+                <p style="font-size:1.1rem; margin-bottom:20px;">${data.desc}</p>
+                ${galleryHtml}
+                <div class="page-extra-content">${extraHtml}</div>
+            `;
+            container.appendChild(pageDiv);
+        });
+        // after render, jika halaman 2 (peta) butuh custom map, kita handle di showPage
+    }
+
+    function showPage(index) {
+        if(index < 0) index = 0;
+        if(index >= pagesData.length) index = pagesData.length-1;
+        currentPage = index;
+        // update class aktif
+        document.querySelectorAll('.page').forEach((page, i) => {
+            if(i === currentPage) page.classList.add('active-page');
+            else page.classList.remove('active-page');
+        });
+        // update select
+        const selector = document.getElementById('pageSelector');
+        if(selector) selector.value = currentPage;
+        // jika halaman dengan map (index 2)
+        if(currentPage === 2 && !mapInitialized) {
+            setTimeout(() => {
+                const mapDiv = document.querySelector('#page_2 #sarmiMap');
+                if(mapDiv && !mapObj) {
+                    mapObj = L.map('sarmiMap').setView([-1.8547, 138.751], 9);
+                    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> & Carto'
+                    }).addTo(mapObj);
+                    // Marker Sarmi
+                    L.marker([-1.8547, 138.751]).addTo(mapObj).bindPopup('<b>Sarmi Kota</b><br>Pintu masuk utama').openPopup();
+                    L.marker([-1.62, 138.97]).addTo(mapObj).bindPopup('<b>Pulau Liki</b><br>Surga snorkeling');
+                    L.marker([-2.01, 138.45]).addTo(mapObj).bindPopup('<b>Bukit Toronja</b><br>Spot sunrise');
+                    mapInitialized = true;
+                } else if(mapDiv && mapObj){
+                    mapObj.invalidateSize();
+                }
+            }, 100);
+        } else if(currentPage !== 2 && mapObj){
+            // tidak perlu invalidate, biarkan
+        }
+        // jika halaman terakhir (bantuan) tambahkan event form dan chat
+        if(currentPage === 14){
+            setTimeout(()=>{
+                const chatBtn = document.getElementById('chatSendBtn');
+                if(chatBtn && !chatBtn.listenerAttached){
+                    chatBtn.addEventListener('click', function(){
+                        const input = document.getElementById('chatInput');
+                        const answer = document.getElementById('chatAnswer');
+                        const q = input.value.toLowerCase();
+                        if(q.includes('cuaca')) answer.innerText = "☀️ Cuaca Sarmi tropis, suhu 26-32°C, musim kemarau April-Oktober terbaik.";
+                        else if(q.includes('makanan')||q.includes('kuliner')) answer.innerText = "🍽️ Coba ikan bakar sambal colo-colu, papeda kuah kuning, dan keripik sagu!";
+                        else if(q.includes('transport')) answer.innerText = "✈️ Dari Jayapura naik pesawat 1 jam atau travel darat 6-7 jam. Dalam kota bisa ojek atau rental mobil.";
+                        else if(q.includes('budaya')) answer.innerText = "🎭 Budaya Sarmi: Suku Sobey, tenun Terfo, Festival Seribu Ombak, Rumah Adat Kaptiau.";
+                        else answer.innerText = "Terima kasih! Silakan hubungi kontak kami +62 812 3456 7890 untuk info lebih detail.";
+                    });
+                    chatBtn.listenerAttached = true;
+                }
+                const form = document.getElementById('bookingForm');
+                if(form && !form.submitListener){
+                    form.addEventListener('submit', function(e){
+                        e.preventDefault();
+                        const nama = document.getElementById('nama').value;
+                        if(nama) document.getElementById('formStatus').innerHTML = `✅ Terima kasih ${nama}, pemesanan Anda sedang diproses. Tim kami akan menghubungi.`;
+                        else document.getElementById('formStatus').innerHTML = `⚠️ Isi nama terlebih dahulu.`;
+                    });
+                    form.submitListener = true;
+                }
+            }, 50);
+        }
+        // scroll ke atas
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // navigasi
+    function nextPage() { showPage(currentPage+1); }
+    function prevPage() { showPage(currentPage-1); }
+
+    // inisialisasi
+    renderPages();
+    showPage(0);
+    // event listeners
+    document.getElementById('prevPageBtn').addEventListener('click', prevPage);
+    document.getElementById('nextPageBtn').addEventListener('click', nextPage);
+    document.getElementById('pageSelector').addEventListener('change', (e) => {
+        showPage(parseInt(e.target.value));
+    });
+    // tambahkan event untuk tombol chat di halaman 14 saat load awal (tapi sudah di showpage)
+    // juga custom untuk peta
+    window.addEventListener('resize', () => {
+        if(mapObj && currentPage===2) mapObj.invalidateSize();
+    });
+    // memberikan sentuhan extra pada halaman 11 untuk style itinerary
+    const styleExtra = document.createElement('style');
+    styleExtra.textContent = `.itinerary-box { background: #fef5e8; border-left: 8px solid #f9c74f; border-radius: 28px; padding: 20px; margin: 20px 0; } .mt-2 { margin-top: 12px; }`;
+    document.head.appendChild(styleExtra);
+</script>
+</body>
+</html>
